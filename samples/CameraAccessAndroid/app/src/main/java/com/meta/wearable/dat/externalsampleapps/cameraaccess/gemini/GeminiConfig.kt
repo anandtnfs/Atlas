@@ -45,4 +45,12 @@ object GeminiConfig {
         get() = openClawGatewayToken != "YOUR_OPENCLAW_GATEWAY_TOKEN"
                 && openClawGatewayToken.isNotEmpty()
                 && openClawHost != "http://YOUR_MAC_HOSTNAME.local"
+
+    val isAtlasGoogleConfigured: Boolean
+        get() = SettingsManager.googleOAuthToken != "YOUR_GOOGLE_OAUTH_TOKEN"
+                && SettingsManager.googleOAuthToken.isNotEmpty()
+
+    val isAtlasSlackConfigured: Boolean
+        get() = SettingsManager.slackBotToken != "YOUR_SLACK_BOT_TOKEN"
+                && SettingsManager.slackBotToken.isNotEmpty()
 }

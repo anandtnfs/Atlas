@@ -103,13 +103,19 @@ sealed class OpenClawConnectionState {
 
 object ToolDeclarations {
     fun allDeclarationsJSON(): JSONArray {
-        return JSONArray().put(executeJSON())
+        return JSONArray()
+            .put(executeJSON())
+            .put(getDailyBriefingJSON())
+            .put(getCalendarEventsJSON())
+            .put(getInboxSummaryJSON())
+            .put(getSlackMessagesJSON())
+            .put(getSlackChannelsJSON())
     }
 
     private fun executeJSON(): JSONObject {
         return JSONObject().apply {
             put("name", "execute")
-            put("description", "Your only way to take action. You have no memory, storage, or ability to do anything on your own -- use this tool for everything: sending messages, searching the web, adding to lists, setting reminders, creating notes, research, drafts, scheduling, smart home control, app interactions, or any request that goes beyond answering a question. When in doubt, use this tool.")
+            put("description", "Your way to take action via OpenClaw. Use for sending messages, searching the web, adding to lists, setting reminders, creating notes, research, drafts, scheduling, smart home control, app interactions, or any request that goes beyond answering a question or reading calendar/email. When in doubt, use this tool.")
             put("parameters", JSONObject().apply {
                 put("type", "object")
                 put("properties", JSONObject().apply {
@@ -119,6 +125,85 @@ object ToolDeclarations {
                     })
                 })
                 put("required", JSONArray().put("task"))
+            })
+            put("behavior", "BLOCKING")
+        }
+    }
+
+    private fun getDailyBriefingJSON(): JSONObject {
+        return JSONObject().apply {
+            put("name", "get_daily_briefing")
+            put("description", "Get a complete daily briefing including today's calendar events and recent inbox messages. Use this when the user asks for their daily briefing, morning summary, or wants to know what's on their schedule and inbox.")
+            put("parameters", JSONObject().apply {
+                put("type", "object")
+                put("properties", JSONObject())
+            })
+            put("behavior", "BLOCKING")
+        }
+    }
+
+    private fun getCalendarEventsJSON(): JSONObject {
+        return JSONObject().apply {
+            put("name", "get_calendar_events")
+            put("description", "Fetch calendar events. Use when the user asks about their schedule, meetings, appointments, or what's on their calendar.")
+            put("parameters", JSONObject().apply {
+                put("type", "object")
+                put("properties", JSONObject().apply {
+                    put("days_ahead", JSONObject().apply {
+                        put("type", "integer")
+                        put("description", "Number of days ahead to fetch events for. Defaults to 1 (today only). Max 7.")
+                    })
+                })
+            })
+            put("behavior", "BLOCKING")
+        }
+    }
+
+    private fun getInboxSummaryJSON(): JSONObject {
+        return JSONObject().apply {
+            put("name", "get_inbox_summary")
+            put("description", "Fetch recent inbox messages. Use when the user asks about their email, inbox, or unread messages.")
+            put("parameters", JSONObject().apply {
+                put("type", "object")
+                put("properties", JSONObject().apply {
+                    put("max_results", JSONObject().apply {
+                        put("type", "integer")
+                        put("description", "Maximum number of recent messages to fetch. Defaults to 10. Max 20.")
+                    })
+                })
+            })
+            put("behavior", "BLOCKING")
+        }
+    }
+
+    private fun getSlackMessagesJSON(): JSONObject {
+        return JSONObject().apply {
+            put("name", "get_slack_messages")
+            put("description", "Fetch recent messages from a Slack channel or DM. Use when the user asks about Slack messages, what's happening in a channel, or recent conversations.")
+            put("parameters", JSONObject().apply {
+                put("type", "object")
+                put("properties", JSONObject().apply {
+                    put("channel", JSONObject().apply {
+                        put("type", "string")
+                        put("description", "Channel name (e.g., 'general', 'engineering') or 'dms' for direct messages. If not specified, fetches from all unread channels.")
+                    })
+                    put("max_results", JSONObject().apply {
+                        put("type", "integer")
+                        put("description", "Maximum number of messages to fetch. Defaults to 10. Max 50.")
+                    })
+                })
+            })
+            put("behavior", "BLOCKING")
+        }
+    }
+
+    private fun getSlackChannelsJSON(): JSONObject {
+        return JSONObject().apply {
+            put("name", "get_slack_channels")
+            put("description", "List Slack channels with unread message counts. Use when the user asks what's happening on Slack, which channels have activity, or for a Slack overview.")
+            put("parameters", JSONObject().apply {
+                put("type", "object")
+                put("properties", JSONObject())
             })
             put("behavior", "BLOCKING")
         }
